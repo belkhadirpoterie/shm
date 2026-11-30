@@ -21,7 +21,8 @@ export default function AddReport() {
   const { category, selectCategory, clearCategory } = useDocumentCategory();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [formData, setFormData] = useState({
+    const [formData, setFormData] = useState({
+    authorName: "",
     title: "",
     location: "",
     date: "",
@@ -82,8 +83,9 @@ export default function AddReport() {
         .join(" - ");
 
       const localId = crypto.randomUUID();
-      const reportData = {
+            const reportData = {
         localId,
+        author_name: formData.authorName.trim(),
         title: formData.title.trim(),
         location: formData.location,
         date: formData.date,
@@ -161,7 +163,19 @@ export default function AddReport() {
           {!category ? (
             <DocumentCategoryPicker onSelect={selectCategory} />
           ) : (
-          <form onSubmit={handleSubmit} className="space-y-8">
+                    <form onSubmit={handleSubmit} className="space-y-8">
+            <div className="space-y-2">
+              <label className="block text-xs font-black text-gray-500 uppercase tracking-widest mr-1">اسم المُعدّ / الصفة</label>
+              <input
+                type="text"
+                name="authorName"
+                value={formData.authorName}
+                onChange={handleChange}
+                placeholder="مثال: عدنان بلخدير - رئيس خلية المشاريع"
+                className="w-full px-5 py-4 bg-gray-50 border-2 border-transparent focus:bg-white focus:border-primary/20 rounded-2xl focus:outline-none focus:ring-4 focus:ring-primary/5 transition-all font-bold"
+              />
+            </div>
+
             <div className="flex flex-wrap items-center justify-center gap-3">
               <span className="h-3 w-3 rounded-full" style={{ backgroundColor: category.couleur }} />
               <span className="text-sm font-bold text-gray-700">الفئة المستهدفة: {category.nom_ar}</span>
