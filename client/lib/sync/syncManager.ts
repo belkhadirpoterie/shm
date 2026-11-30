@@ -141,6 +141,7 @@ class SyncManager {
         category: form.category ?? null,
         beneficiary: form.beneficiary ?? null,
         category_code: form.category_code ?? null,
+        author_name: form.author_name ?? null,
         description_original: form.description_original ?? null,
         description_reformulated: form.description_reformulated ?? null,
         evaluation_positive: form.evaluation_positive ?? null,
