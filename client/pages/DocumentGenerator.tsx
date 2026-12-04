@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import Layout from "@/components/Layout";
 import { downloadPdf } from "@/lib/pdfFile";
 import { buildDocumentBlocks, renderPdf, type TemplateId } from "@/lib/documentRenderer";
@@ -15,14 +15,19 @@ const templates: { id: TemplateId; label: string; description: string; icon: str
   { id: "custom", label: "نموذج حر", description: "إنشاء مستند مخصص", icon: "📝" },
 ];
 
+const createRows = (id: TemplateId | null): string[][] =>
+  id === null || id === "hierarchy" ? [] : [["", "", ...(id === "proposals" ? [""] : [])]];
+
 const MEMBER_ROLES = ["مراقب الزي", "أمين المال", "مسؤول التموين", "مسؤول الإعلام", "مسؤول النشاط"];
 
 export default function DocumentGenerator() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const { category, selectCategory, clearCategory } = useDocumentCategory();
-  const [template, setTemplate] = useState<TemplateId | null>(null);
+  const requestedTemplate = templates.find((item) => item.id === searchParams.get("template"))?.id ?? null;
+  const [template, setTemplate] = useState<TemplateId | null>(requestedTemplate);
   const [values, setValues] = useState<Record<string, string>>({});
-  const [rows, setRows] = useState<string[][]>([["", ""]]);
+  const [rows, setRows] = useState<string[][]>(() => createRows(requestedTemplate));
   const [isExporting, setIsExporting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -36,7 +41,7 @@ export default function DocumentGenerator() {
   const chooseTemplate = (id: TemplateId) => {
     setTemplate(id);
     setValues({});
-    setRows(id === "hierarchy" ? [] : [["", "", ...(id === "proposals" ? [""] : [])]]);
+    setRows(createRows(id));
   };
 
   const input = (key: string, label: string, placeholder = "") => (

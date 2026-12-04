@@ -7,6 +7,13 @@ import {
   FilePlus2,
   HardDriveDownload,
   LogOut,
+  Users,
+  ClipboardList,
+  CalendarDays,
+  PenLine,
+  ListChecks,
+  FolderOpen,
+  type LucideIcon,
 } from "lucide-react";
 import { clearSession } from "@/lib/auth";
 
@@ -20,6 +27,18 @@ const NAV_ITEMS = [
   { to: "/reports", label: "التقارير والحصص", icon: FileText },
   { to: "/add-report", label: "إضافة تقرير", icon: FilePlus2 },
   { to: "/sync-cache", label: "المخزن المحلي", icon: HardDriveDownload },
+];
+
+const CREATION_ITEMS = [
+  { to: "/documents/new?template=hierarchy", label: "هيكلة دورية", icon: Users },
+  { to: "/documents/new?template=technical", label: "بطاقة تقنية", icon: ClipboardList },
+  { to: "/documents/new?template=proposals", label: "مقترحات مرحلة", icon: CalendarDays },
+  { to: "/documents/new?template=custom", label: "نموذج حر", icon: PenLine },
+  { to: "/programmes/new", label: "إنشاء برنامج", icon: ListChecks },
+];
+
+const CONSULTATION_ITEMS = [
+  { to: "/documents", label: "الوثائق المُنشأة", icon: FolderOpen },
 ];
 
 export default function Sidebar({ open, onClose }: SidebarProps) {
@@ -36,6 +55,26 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
     clearSession();
     onClose();
     navigate("/login", { replace: true });
+  };
+
+  const currentPath = `${location.pathname}${location.search}`;
+
+  const renderItem = ({ to, label, icon: Icon }: { to: string; label: string; icon: LucideIcon }) => {
+    const active = currentPath === to;
+    return (
+      <Link
+        key={to}
+        to={to}
+        className={`flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-sm transition-all ${
+          active
+            ? "shm-gradient text-white shadow-md shadow-primary/20"
+            : "text-gray-600 hover:bg-gray-50"
+        }`}
+      >
+        <Icon size={18} />
+        {label}
+      </Link>
+    );
   };
 
   return (
@@ -78,23 +117,13 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
         </div>
 
         <nav className="flex-1 overflow-y-auto px-4 py-6 space-y-1">
-          {NAV_ITEMS.map(({ to, label, icon: Icon }) => {
-            const active = location.pathname === to;
-            return (
-              <Link
-                key={to}
-                to={to}
-                className={`flex items-center gap-3 px-4 py-3 rounded-2xl font-bold text-sm transition-all ${
-                  active
-                    ? "shm-gradient text-white shadow-md shadow-primary/20"
-                    : "text-gray-600 hover:bg-gray-50"
-                }`}
-              >
-                <Icon size={18} />
-                {label}
-              </Link>
-            );
-          })}
+          {NAV_ITEMS.map((item) => renderItem(item))}
+
+          <p className="px-4 pt-6 pb-2 text-xs font-black text-gray-400">إنشاء الوثائق</p>
+          {CREATION_ITEMS.map((item) => renderItem(item))}
+
+          <p className="px-4 pt-6 pb-2 text-xs font-black text-gray-400">الوثائق المُنشأة</p>
+          {CONSULTATION_ITEMS.map((item) => renderItem(item))}
         </nav>
 
         <div className="px-4 py-5 border-t border-gray-100">
