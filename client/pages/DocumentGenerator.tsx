@@ -9,7 +9,7 @@ import { useDocumentCategory } from "@/contexts/DocumentCategoryContext";
 import DocumentCategoryPicker from "@/components/DocumentCategoryPicker";
 
 const templates: { id: TemplateId; label: string; description: string; icon: string }[] = [
-  { id: "hierarchy", label: "هيكلة دورية", description: "تحديد أدوار أفراد الدورية", icon: "🧭" },
+  { id: "hierarchy", label: "هيكلة", description: "تحديد أدوار أفراد الدورية", icon: "🧭" },
   { id: "technical", label: "بطاقة تقنية", description: "تفاصيل نشاط أو خرجة", icon: "📋" },
   { id: "proposals", label: "مقترحات مرحلة", description: "برنامج الدورية للموسم", icon: "🗓️" },
   { id: "custom", label: "نموذج حر", description: "إنشاء مستند مخصص", icon: "📝" },
@@ -24,6 +24,7 @@ export default function DocumentGenerator() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { category, selectCategory, clearCategory } = useDocumentCategory();
+  const patrolTerm = category?.terme_patrouille ?? "دورية";
   const requestedTemplate = templates.find((item) => item.id === searchParams.get("template"))?.id ?? null;
   const [template, setTemplate] = useState<TemplateId | null>(requestedTemplate);
   const [values, setValues] = useState<Record<string, string>>({});
@@ -129,7 +130,7 @@ export default function DocumentGenerator() {
             {templates.map((item) => (
               <button key={item.id} onClick={() => chooseTemplate(item.id)} className="shm-card group text-right hover:-translate-y-1">
                 <span className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl shm-gradient text-2xl text-white">{item.icon}</span>
-                <span className="block text-xl font-black text-gray-800">{item.label}</span>
+                <span className="block text-xl font-black text-gray-800">{item.id === "hierarchy" ? `${item.label} ${patrolTerm}` : item.label}</span>
                 <span className="mt-2 block text-sm font-medium text-gray-500">{item.description}</span>
               </button>
             ))}
@@ -138,7 +139,7 @@ export default function DocumentGenerator() {
           <form onSubmit={(event) => { event.preventDefault(); makeDocument(); }} className="space-y-6">
             {template === "hierarchy" && (
               <>
-                <section className="shm-card space-y-4"><h2 className="text-lg font-black text-gray-800">معلومات الدورية</h2>{input("patrolName", "اسم الدورية")}{input("memberCount", "عدد الأفراد")}{input("cry", "الصيحة")}</section>
+                <section className="shm-card space-y-4"><h2 className="text-lg font-black text-gray-800">معلومات ال{patrolTerm}</h2>{input("patrolName", `اسم ال${patrolTerm}`)}{input("memberCount", "عدد الأفراد")}{input("cry", "الصيحة")}</section>
                 <section className="shm-card space-y-4"><h2 className="text-lg font-black text-gray-800">هيكلة الأفراد</h2>{input("leader", "الرائد")}{input("writer", "الكاتب")}{input("assistant", "المساعد")}{rows.map((row, rowIndex) => <div key={rowIndex} className="grid gap-3 sm:grid-cols-[1fr_2fr_auto]"><select value={row[0]} onChange={(event) => setRowValue(rowIndex, 0, event.target.value)} className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 outline-none focus:border-primary"><option value="">اختر الدور</option>{MEMBER_ROLES.filter((role) => role === row[0] || !rows.some((other) => other[0] === role)).map((role) => <option key={role} value={role}>{role}</option>)}</select><input value={row[1]} placeholder="الاسم" onChange={(event) => setRowValue(rowIndex, 1, event.target.value)} className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 outline-none focus:border-primary" /><button type="button" onClick={() => setRows((current) => current.filter((_, index) => index !== rowIndex))} className="rounded-xl border border-gray-200 px-3 font-bold text-gray-500">حذف</button></div>)}<button type="button" disabled={rows.length >= MEMBER_ROLES.length} onClick={() => setRows((current) => [...current, ["", ""]])} className="rounded-xl border border-gray-200 px-4 py-2 text-sm font-bold text-gray-600 disabled:opacity-50">+ إضافة فرد</button></section>
               </>
             )}

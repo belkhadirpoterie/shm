@@ -2,6 +2,7 @@ export interface DocumentCategory {
   code: string;
   nom_ar: string;
   nom_fr: string;
+  terme_patrouille: string;
   couleur: string;
   logo_url: string;
   slogan: string;
@@ -13,10 +14,10 @@ export interface DocumentHeaderData {
 }
 
 export const DOCUMENT_CATEGORIES: DocumentCategory[] = [
-  { code: "baraim-ashbal-zahrat", nom_ar: "براعم وأشبال وزهرات", nom_fr: "Soudessia", couleur: "#7DD3FC", logo_url: "/assets/logos/achbal.png", slogan: "أقصى جهدنا" },
-  { code: "kachchaf-murchidat", nom_ar: "الكشاف والمرشدات", nom_fr: "Thalia", couleur: "#059669", logo_url: "/assets/logos/kachafa.png", slogan: "دائما مستعد" },
-  { code: "mutaqaddim-raidat", nom_ar: "كشاف متقدم ومرشدات متقدمات", nom_fr: "d'Auria", couleur: "#DC2626", logo_url: "/assets/logos/motakadim.png", slogan: "خدمة الصالح العام" },
-  { code: "jawwala-dalilat", nom_ar: "الجوالة والدليلات", nom_fr: "d'Auria", couleur: "#FDE68A", logo_url: "/assets/logos/jowala.png", slogan: "تنمية المجتمع" },
+  { code: "baraim-ashbal-zahrat", nom_ar: "براعم وأشبال وزهرات", nom_fr: "Baraim, Ashbal & Zahrat", terme_patrouille: "سداسية", couleur: "#7DD3FC", logo_url: "/assets/logos/achbal.png", slogan: "أقصى جهدنا" },
+  { code: "kachchaf-murchidat", nom_ar: "الكشاف والمرشدات", nom_fr: "Kachchaf & Murchidat", terme_patrouille: "طليعة", couleur: "#059669", logo_url: "/assets/logos/kachafa.png", slogan: "دائما مستعد" },
+  { code: "mutaqaddim-raidat", nom_ar: "كشاف متقدم ومرشدات متقدمات", nom_fr: "Kachchaf Mutaqaddim & Raïdat", terme_patrouille: "دورية", couleur: "#DC2626", logo_url: "/assets/logos/motakadim.png", slogan: "خدمة الصالح العام" },
+  { code: "jawwala-dalilat", nom_ar: "الجوالة والدليلات", nom_fr: "Jawwala & Dalilat", terme_patrouille: "دورية", couleur: "#FDE68A", logo_url: "/assets/logos/jowala.png", slogan: "تنمية المجتمع" },
 ];
 
 const LEGACY_CODES: Record<string, string> = {

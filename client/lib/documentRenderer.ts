@@ -121,11 +121,12 @@ export function buildDocumentBlocks(
   let blocks: PrintBlock[] = [];
 
   if (template === "hierarchy") {
-    name = `هيكلة دورية ${value("patrolName")}`;
+    const term = header.category?.terme_patrouille ?? "دورية";
+    name = `هيكلة ${term} ${value("patrolName")}`;
     blocks = [
-      { kind: "heading", text: "هيكلة دورية", level: 1 },
-      { kind: "heading", text: "معلومات الدورية", level: 2 },
-      { kind: "keyvalue", rows: [["اسم الدورية", value("patrolName")], ["عدد الأفراد", value("memberCount")], ["الصيحة", value("cry")]] },
+      { kind: "heading", text: `هيكلة ${term}`, level: 1 },
+      { kind: "heading", text: `معلومات ال${term}`, level: 2 },
+      { kind: "keyvalue", rows: [[`اسم ال${term}`, value("patrolName")], ["عدد الأفراد", value("memberCount")], ["الصيحة", value("cry")]] },
       { kind: "heading", text: "هيكلة الأفراد", level: 2 },
       {
         kind: "table",
