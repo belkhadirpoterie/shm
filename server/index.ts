@@ -8,6 +8,8 @@ import { handleListReportCatalog, handleListReports } from "./routes/list-report
 import { handleGenerateRapport, handleGetRapport } from "./routes/generate-rapport";
 import { handleCreateDocument, handleDeleteDocument, handleListDocuments, handleUpdateDocumentCategory } from "./routes/documents";
 import { handleListCategoriesAge } from "./routes/categories-age";
+import { handleCreateProgramme } from "./routes/programmes";
+import { handleCreateReunionChefs } from "./routes/reunion-chefs";
 import authRoutes from "./routes/auth";
 import { consume, getClientIp } from "./lib/rateLimit";
 import { requireRapportAuth } from "./lib/auth";
@@ -130,6 +132,8 @@ export function createServer() {
   app.post("/api/rapport", requireRapportAuth, handleGenerateRapport);
   app.get("/api/rapport/:jobId", requireRapportAuth, handleGetRapport);
   app.get("/api/categories-age", requireRapportAuth, handleListCategoriesAge);
+  app.post("/api/programmes", requireRapportAuth, handleCreateProgramme);
+  app.post("/api/reunions-chefs", requireRapportAuth, handleCreateReunionChefs);
   app.get("/api/documents", requireRapportAuth, handleListDocuments);
   app.post("/api/documents", requireRapportAuth, handleCreateDocument);
   app.patch("/api/documents/:id", requireRapportAuth, handleUpdateDocumentCategory);

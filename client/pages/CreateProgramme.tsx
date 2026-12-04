@@ -2,6 +2,10 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Layout from "@/components/Layout";
 import { listCategoriesAge, type CategoryAge } from "@/lib/categoriesAgeApi";
+import { createProgramme } from "@/lib/programmesApi";
+import { buildProgrammeDocument } from "@/lib/documentBuilders";
+import { renderPdf } from "@/lib/documentRenderer";
+import { getDocumentCategory, resolveDocumentHeader } from "@/lib/documentCategories";
 
 interface ProgrammeForm {
   categoryCode: string;
@@ -59,6 +63,7 @@ export default function CreateProgramme() {
   const [loadingCategories, setLoadingCategories] = useState(true);
   const [categoriesError, setCategoriesError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     listCategoriesAge()
@@ -76,13 +81,53 @@ export default function CreateProgramme() {
     setLabels((current) => current.map((label) => (label.id === id ? { ...label, value } : label)));
   const removeLabel = (id: string) => setLabels((current) => current.filter((label) => label.id !== id));
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const nextErrors = validate(form);
     setErrors(nextErrors);
     setNotice(null);
     if (Object.keys(nextErrors).length > 0) return;
-    setNotice("الحفظ غير مفعّل بعد: في انتظار تحديد مجلدات التخزين في Supabase.");
+
+    const category = categories.find((item) => String(item.code) === form.categoryCode);
+    if (!category) {
+      setNotice("الفئة العمرية غير متوفرة. أعد تحميل الصفحة.");
+      return;
+    }
+
+    const nomActivite = form.nomActivite.trim();
+    const labelValues = labels.map((label) => label.value.trim()).filter(Boolean);
+    setSubmitting(true);
+    try {
+      const header = await resolveDocumentHeader(getDocumentCategory(category.slug));
+      const pdf = await renderPdf(
+        buildProgrammeDocument({
+          header,
+          nomActivite,
+          majal: form.majal.trim(),
+          but: form.but.trim(),
+          dateActivite: form.dateActivite,
+          heureActivite: form.heureActivite,
+          nbSeances: Number(form.nbSeances),
+          labels: labelValues,
+        }),
+      );
+      const saved = await createProgramme({
+        categorie_age_code: category.code,
+        nom_activite: nomActivite,
+        majal: form.majal.trim(),
+        but: form.but.trim(),
+        date_activite: form.dateActivite,
+        heure_activite: form.heureActivite,
+        nb_seances: Number(form.nbSeances),
+        labels: labelValues,
+        pdf,
+      });
+      navigate("/documents/saved", { state: { title: nomActivite, pdfUrl: saved.pdf_url } });
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : String(error));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -188,10 +233,10 @@ export default function CreateProgramme() {
             </button>
           </section>
 
-          <button type="submit" className="w-full rounded-2xl shm-gradient px-6 py-4 font-black text-white shadow-lg shadow-primary/20 sm:w-auto">
-            حفظ البرنامج
+          <button type="submit" disabled={submitting} className="w-full rounded-2xl shm-gradient px-6 py-4 font-black text-white shadow-lg shadow-primary/20 disabled:opacity-60 sm:w-auto">
+            {submitting ? "جاري الحفظ..." : "حفظ البرنامج"}
           </button>
-          {notice && <p className="text-sm font-bold text-amber-700">{notice}</p>}
+          {notice && <p className="text-sm font-bold text-red-600">{notice}</p>}
         </form>
       </div>
     </Layout>

@@ -12,6 +12,7 @@ import {
   CalendarDays,
   PenLine,
   ListChecks,
+  Presentation,
   FolderOpen,
   type LucideIcon,
 } from "lucide-react";
@@ -35,6 +36,7 @@ const CREATION_ITEMS = [
   { to: "/documents/new?template=proposals", label: "مقترحات مرحلة", icon: CalendarDays },
   { to: "/documents/new?template=custom", label: "نموذج حر", icon: PenLine },
   { to: "/programmes/new", label: "إنشاء برنامج", icon: ListChecks },
+  { to: "/reunions-chefs/new", label: "تقرير اجتماع المسؤولين", icon: Presentation },
 ];
 
 const CONSULTATION_ITEMS = [
