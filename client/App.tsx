@@ -27,6 +27,9 @@ import ReportSuccess from "./pages/ReportSuccess";
 import AddSession from "./pages/AddSession";
 import SyncCache from "./pages/SyncCache";
 import Program from "./pages/Program";
+import CreateProgramme from "./pages/CreateProgramme";
+import ReunionChefs from "./pages/ReunionChefs";
+import SavedDocument from "./pages/SavedDocument";
 import Ideas from "./pages/Ideas";
 import Account from "./pages/Account";
 import NotFound from "./pages/NotFound";
@@ -80,6 +83,9 @@ const App = () => {
                 <Route path="/add-session" element={<ProtectedRoute><AddSession /></ProtectedRoute>} />
                 <Route path="/sync-cache" element={<ProtectedRoute><SyncCache /></ProtectedRoute>} />
                 <Route path="/program" element={<ProtectedRoute><Program /></ProtectedRoute>} />
+                <Route path="/programmes/new" element={<ProtectedRoute><CreateProgramme /></ProtectedRoute>} />
+                <Route path="/reunions-chefs/new" element={<ProtectedRoute><ReunionChefs /></ProtectedRoute>} />
+                <Route path="/documents/saved" element={<ProtectedRoute><SavedDocument /></ProtectedRoute>} />
                 <Route path="/ideas" element={<ProtectedRoute><Ideas /></ProtectedRoute>} />
                 <Route path="/account" element={<ProtectedRoute><Account /></ProtectedRoute>} />
 

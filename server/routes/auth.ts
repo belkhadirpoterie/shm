@@ -22,6 +22,11 @@ function getAuthConfig() {
   return { firstName, lastName, pinHash, passwordHash };
 }
 
+export function getAuthorName(): string | null {
+  const config = getAuthConfig();
+  return config ? `${config.firstName} ${config.lastName}` : null;
+}
+
 /** Normalise un nom : minuscules, sans accents, espaces simples. */
 const normalizeName = (value: string): string =>
   value

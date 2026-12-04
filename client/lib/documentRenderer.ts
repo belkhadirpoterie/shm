@@ -31,6 +31,8 @@ export interface DocumentContent {
   rows: string[][];
 }
 
+const PDF_FONT_PATH = "/fonts/NotoNaskhArabic.ttf";
+
 const escapeHtml = (value: string) =>
   value.replace(/[&<>"']/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[character] || character);
 
@@ -61,7 +63,8 @@ function renderBlock(block: PrintBlock): string {
 
 function buildHtml(documentData: PrintDocument) {
   return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${escapeHtml(documentData.name)}</title><style>
-    @page{size:A4;margin:0}*{box-sizing:border-box}body{width:794px;margin:0 auto;padding:38px 72px;color:#243024;font-family:Tahoma,Arial,sans-serif;font-size:14px}.sheet{min-height:1040px;page-break-after:always}.sheet:last-child{page-break-after:auto}h2{text-align:center;font-size:23px;margin:24px 0 12px}h3{font-size:16px;color:#624b2b;margin:20px 0 8px}p{line-height:1.9;white-space:pre-wrap;margin:10px 0}table{width:100%;border-collapse:collapse;margin:12px 0 18px}th,td{border:1px solid #d8c9a9;padding:10px 12px;text-align:right;vertical-align:top;line-height:1.7}th{background:#f5e6c8;color:#5f4a2b}.keyvalue th{width:34%}.footer{border-top:1px solid #e2e8f0;margin-top:30px;padding-top:12px;text-align:center;color:#8993a1;font-size:11px}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+    @font-face{font-family:"PdfArabic";src:url("${window.location.origin}${PDF_FONT_PATH}") format("truetype");font-weight:100 900;font-display:block}
+    @page{size:A4;margin:0}*{box-sizing:border-box}body{width:794px;margin:0 auto;padding:38px 72px;color:#243024;font-family:"PdfArabic",Tahoma,Arial,sans-serif;font-size:14px}.sheet{min-height:1040px;page-break-after:always}.sheet:last-child{page-break-after:auto}h2{text-align:center;font-size:23px;margin:24px 0 12px}h3{font-size:16px;color:#624b2b;margin:20px 0 8px}p{line-height:1.9;white-space:pre-wrap;margin:10px 0}table{width:100%;border-collapse:collapse;margin:12px 0 18px}th,td{border:1px solid #d8c9a9;padding:10px 12px;text-align:right;vertical-align:top;line-height:1.7}th{background:#f5e6c8;color:#5f4a2b}.keyvalue th{width:34%}.footer{border-top:1px solid #e2e8f0;margin-top:30px;padding-top:12px;text-align:center;color:#8993a1;font-size:11px}@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
     </style></head><body><section class="sheet">${documentData.pages[0].map(renderBlock).join("")}<footer class="footer">تم إنشاء هذا المستند بواسطة نظام إدارة التقارير · ${new Date().toLocaleDateString("fr-FR")}</footer></section></body></html>`;
 }
 
@@ -79,6 +82,8 @@ export async function renderPdf(documentData: PrintDocument): Promise<Blob> {
     await loaded;
     const doc = frame.contentDocument;
     if (!doc) throw new Error("Impossible de préparer le document.");
+    await doc.fonts.load("16px PdfArabic", "ابجد");
+    await doc.fonts.ready;
 
     const canvas = await html2canvas(doc.body, {
       scale: 2,
@@ -121,11 +126,12 @@ export function buildDocumentBlocks(
   let blocks: PrintBlock[] = [];
 
   if (template === "hierarchy") {
-    name = `هيكلة دورية ${value("patrolName")}`;
+    const term = header.category?.terme_patrouille ?? "دورية";
+    name = `هيكلة ${term} ${value("patrolName")}`;
     blocks = [
-      { kind: "heading", text: "هيكلة دورية", level: 1 },
-      { kind: "heading", text: "معلومات الدورية", level: 2 },
-      { kind: "keyvalue", rows: [["اسم الدورية", value("patrolName")], ["عدد الأفراد", value("memberCount")], ["الصيحة", value("cry")]] },
+      { kind: "heading", text: `هيكلة ${term}`, level: 1 },
+      { kind: "heading", text: `معلومات ال${term}`, level: 2 },
+      { kind: "keyvalue", rows: [[`اسم ال${term}`, value("patrolName")], ["عدد الأفراد", value("memberCount")], ["الصيحة", value("cry")]] },
       { kind: "heading", text: "هيكلة الأفراد", level: 2 },
       {
         kind: "table",

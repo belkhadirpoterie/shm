@@ -12,7 +12,9 @@ const SESSION_KEY = "shm_rapport_session_v3";
 const LEGACY_KEYS = ["shm_session_v2", "isLoggedIn", "shm_session_expiry"];
 
 /** URL de l'API : même origine sur le web, URL Netlify explicite dans l'APK. */
-export const API_BASE = (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
+export const API_BASE = import.meta.env.DEV
+  ? ""
+  : (import.meta.env.VITE_API_BASE_URL || "").replace(/\/$/, "");
 
 export const SESSION_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
 
