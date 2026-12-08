@@ -1,6 +1,6 @@
 import { request } from "@/lib/api";
 import type { DocumentContent, TemplateId } from "@/lib/documentRenderer";
-import { blobToBase64 } from "@/lib/pdfFile";
+import { supabase } from "@/lib/supabase";
 
 export interface SavedDocument {
   id: string;
@@ -20,7 +20,14 @@ export async function listDocuments(): Promise<SavedDocument[]> {
 export async function createDocument(
   document: Pick<SavedDocument, "template_type" | "name" | "content" | "category_code"> & { pdf: Blob },
 ): Promise<void> {
-  const pdf = await blobToBase64(document.pdf);
+  const fileName = `${crypto.randomUUID()}.pdf`;
+  const { error: uploadError } = await supabase.storage
+    .from("generated-documents")
+    .upload(fileName, document.pdf, { contentType: "application/pdf", upsert: false });
+  if (uploadError) throw uploadError;
+
+  const { data: urlData } = supabase.storage.from("generated-documents").getPublicUrl(fileName);
+
   await request("/api/documents", {
     method: "POST",
     body: JSON.stringify({
@@ -28,7 +35,7 @@ export async function createDocument(
       name: document.name,
       content: document.content,
       category_code: document.category_code,
-      pdf,
+      url: urlData.publicUrl,
     }),
   });
 }
