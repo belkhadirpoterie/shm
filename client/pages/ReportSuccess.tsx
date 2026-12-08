@@ -157,6 +157,13 @@ export default function ReportSuccess() {
       setIsExporting(false);
     }
   };
+    const autoUploadTriggered = useRef(false);
+
+useEffect(() => {
+  if (autoUploadTriggered.current) return;
+  autoUploadTriggered.current = true;
+  generateAndUpload();
+}, []);
 
   const copyUrl = async () => {
     if (!publicPdfUrl) return;
